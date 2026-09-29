@@ -1,6 +1,21 @@
 import z from "zod";
 export const siteParser = z.httpUrl().transform((val: string) => (new URL(val)).origin);
 export const sitesValidator = z.array(siteParser).transform(v => [... new Set(v)]);
+export const importValidator = z.string()
+  .transform((value, ctx) => {
+    try {
+      return JSON.parse(value);
+    } catch (error) {
+      ctx.issues.push({
+        code: "custom",
+        message: (error as Error).message,
+        input: value,
+      });
+      return z.NEVER;
+    }
+  })
+  .pipe(sitesValidator);
+
 export type Sites = z.infer<typeof sitesValidator>;
 export type Site = z.infer<typeof siteParser>;
 
@@ -13,11 +28,11 @@ export const setQuickLinks: (urls: Sites) => Promise<void> = async (urls) => {
   await chrome.storage.local.set({ quickLinks: sites });
 }
 
-export const importQuickLinks: (urls: Sites) => Promise<void> = async (urls) => {
-  const result = await chrome.storage.local.get({ quickLinks: [] })
-  const sites = sitesValidator.parse(urls, { reportInput: true });
-  const impots = [...new Set(sites.concat(result?.quickLinks as string[]))];
-  await chrome.storage.local.set({ quickLinks: impots });
+export const importQuickLinks: (plainString:string) => Promise<void> = async (plainString) => {
+  const result = await chrome.storage.local.get({ quickLinks: [] });
+  const sites = importValidator.parse(plainString);
+  const imports = [...new Set(sites.concat(result?.quickLinks as string[]))];
+  await chrome.storage.local.set({ quickLinks: imports });
 }
 
 export const pinQuickLink: (url: Site) => Promise<void> = async (url) => {

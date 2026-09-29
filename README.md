@@ -1,47 +1,264 @@
-![preview](/screenshots/image.png)
----
+> # ![logo](./public/md-icon.png) QuickLinks
 
-# QuickLinks
-
-## An MV3 browser extension (chromium) for saving and accessing quick links on the go.
-
-> Built using **CRXJS**.
-
-> **Vite** as the build tool.
-
-> Styled using **tailwindcss-v4** and **daisy-ui-v5**.
-
-> **React 19+** UI library.
-
-> Leverages the chrome **side-panel** API.
-
-> Pin any site using the **context menu**.
-
-> Import / export pinned sites across any **chromium browser**.
-
-> Changes **theme** (light/dark) according to the **system settings**.
+<p align="center">
+  A fast, lightweight Chromium browser extension for pinning and accessing your favourite sites on the go — right from the browser side panel.
+</p>
 
 ---
+
+![preview](./screenshots/image.png)
+
+## Table of Contents
+
+- [About](#about)
+- [Features](#features)
+- [Usage](#usage)
+- [Installation](#installation)
+  - [From a release build](#from-a-release-build)
+  - [From source](#from-source)
+  - [Development mode (HMR)](#development-mode-hmr)
+- [How it works](#how-it-works)
+  - [Pinning a site](#pinning-a-site)
+  - [Data model & storage](#data-model--storage)
+  - [Import / export](#import--export)
+  - [Theming](#theming)
+- [Tech stack](#tech-stack)
+- [Project structure](#project-structure)
+- [Permissions & privacy](#permissions--privacy)
+- [Contributing](#contributing)
+
+## About
+
+**QuickLinks** is a Manifest V3 browser extension for Chromium-based browsers (Chrome, Edge, Brave, etc.) that keeps a clean, always-available list of your pinned websites in the browser's side panel.
+
+Instead of cluttering your bookmarks bar or digging through bookmark folders, you simply right-click any page and hit **"Pin this site"**. The site's origin instantly appears in the QuickLinks side panel, where you can open or remove it with one click. Your list lives in `chrome.storage.local`, and can be exported to a portable JSON file and imported on any other Chromium browser — making it easy to move your quick links between machines or sync between browsers manually.
+
+## Features
+
+- **Side-panel UI** — opens instantly via the toolbar icon using the Chrome Side Panel API, keeping your links visible while you browse.
+- **One-click pinning** — right-click anywhere on a page and choose **"Pin this site"** from the context menu.
+- **Origin-based links** — every pin is stored as a site origin (`https://github.com`), so a single pin covers the whole site.
+- **Deduplicated & validated** — all links are validated with [Zod](https://zod.dev/) and de-duplicated on every write, so the list never contains duplicates or malformed URLs.
+- **Import / export** — save your links as a `quick_links.json` file and restore them on any Chromium browser; imports merge with (rather than replace) existing links.
+- **Automatic theming** — follows your system light/dark preference via daisyUI's `prefersdark` theme.
+- **Live updates** — the list reacts to storage changes in real time (the same list stays in sync if you edit it from another surface).
+- **Favicons out of the box** — each entry shows the site's favicon, with a graceful fallback icon when one isn't available.
+- **Zero configuration** — install it and start pinning. No accounts, no servers, no network calls beyond favicon fetching.
 
 ## Usage
 
-- Click the QuickLinks toolbar icon to open the side panel.
-- Right-click anywhere on a page and choose **"Pin this site"** to save it.
-- Click a pinned site in the side panel to open it in a new tab.
-- Use the **export** button to download your pinned sites as JSON, and the **import** button to restore them (on any chromium browser).
+- Click the **QuickLinks toolbar icon** to open the side panel.
+- **Right-click** anywhere on a page and choose **"Pin this site"** to save it.
+- Click a pinned site's hostname in the side panel to **open it in a new tab**.
+- Use the red trash button on a row to **remove** that site.
+- Use the floating action button (FAB) at the bottom of the panel:
+  - **Export** — downloads your pinned sites as `quick_links.json`.
+  - **Import** — paste a previously exported JSON array into the import view to merge those links into your current list.
 
-## Installation guide
-- [Get latest release](./release/quick_links-1.0.0.zip)
-```txt
-Install the latest release and unzip it.
-->
-Open the browser and click on `manage extensions`.
-->
-Turn on developer mode.
-->
-Click load unpacked.
-->
-Choose the dist folder inside the root of the project.
-->
-Pin the installed extension.
+## Installation
+
+### From a release build
+
+1. Download the [latest release zip](./release/quick_links-1.0.0.zip) and unzip it.
+2. Open your browser and go to **Manage extensions** (`chrome://extensions`).
+3. Turn on **Developer mode** (top-right toggle).
+4. Click **Load unpacked**.
+5. Select the **`dist`** folder inside the unzipped project root.
+6. **Pin the extension** to your toolbar so QuickLinks is always one click away.
+
+### From source
+
+Requires [Node.js](https://nodejs.org/) ≥ 20 and [pnpm](https://pnpm.io/).
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/SoumabhaSaha15/QuickLinks.git
+cd QuickLinks
+
+# 2. Install dependencies
+pnpm install
+
+# 3. Build the extension
+pnpm build
 ```
+
+This runs the TypeScript compiler (`tsc -b`) and then a Vite production build. The results land in:
+
+- `dist/` — the unpacked extension, ready to **Load unpacked** (see steps 3–5 above).
+- `release/quick_links-<version>.zip` — a zipped, distributable build (generated by `vite-plugin-zip-pack`).
+
+### Development mode (HMR)
+
+```bash
+pnpm dev
+```
+
+Starts the CRXJS Vite dev server on `http://localhost:5173` with hot module replacement. Load the generated `dist/` folder as an unpacked extension once; UI changes then hot-reload without reinstalling.
+
+Other useful scripts:
+
+| Command        | Description                               |
+| -------------- | ----------------------------------------- |
+| `pnpm dev`     | Start the Vite dev server with HMR        |
+| `pnpm build`   | Type-check and build for production       |
+| `pnpm lint`    | Run ESLint over the codebase              |
+| `pnpm preview` | Preview the built side panel in a browser |
+
+## How it works
+
+### Pinning a site
+
+1. The extension registers a context-menu item labelled **"Pin this site"** (on `chrome.runtime.onInstalled`), visible on all pages.
+2. When clicked, the background service worker parses the current page URL and stores its **origin** (`scheme + host + port`) via `pinQuickLink()`.
+3. The value is run through a Zod schema (`z.httpUrl()` transformed to its origin), so only valid HTTP(S) URLs ever reach storage, and the whole list is de-duplicated before being written back.
+
+The side panel is opened either by clicking the toolbar icon (`chrome.action.onClicked` → `chrome.sidePanel.open()`) or manually from the browser's side-panel switcher.
+
+### Data model & storage
+
+Pinned sites are kept in `chrome.storage.local` under a single key:
+
+```json
+{
+  "quickLinks": [
+    "https://github.com",
+    "https://react.dev",
+    "https://daisyui.com"
+  ]
+}
+```
+
+Everything funnels through the helpers in [`src/utils/quick-link.ts`](./src/utils/quick-link.ts):
+
+| Function                  | Purpose                                                          |
+| ------------------------- | ---------------------------------------------------------------- |
+| `getQuickLinks()`         | Read the current list from `chrome.storage.local`                |
+| `setQuickLinks(urls)`     | Validate, de-duplicate and overwrite the list                    |
+| `importQuickLinks(urls)`  | Merge a set of URLs into the existing list (union + de-dedup)    |
+| `pinQuickLink(url)`       | Append one origin, then validate and de-duplicate the whole list |
+| `listenQuickLinksChanges` | Subscribe to storage changes so the UI stays live                |
+
+Because the data is plain JSON in local storage, it survives browser restarts and is trivially portable.
+
+### Import / export
+
+- **Export** uses the File System Access API (`window.showSaveFilePicker`) to write `quick_links.json` — no downloads-folder guesswork.
+- **Import** accepts a JSON array of URLs pasted into the import view. Each entry is validated by Zod; invalid input surfaces a human-readable, pretty-printed error inside the form instead of silently corrupting your list. Imported links are merged with your existing ones, so nothing is lost.
+
+### Theming
+
+The UI is built with daisyUI's `light` (default) and `dark` (`prefersdark`) themes, so QuickLinks automatically matches your operating system's appearance with no settings to manage.
+
+## Tech stack
+
+<table align="center" border="0" cellspacing="0" cellpadding="0">
+  <tr>
+    <th colspan="3">
+      <h1 align="center">Techstack<h1>
+    </th>
+  </tr><!-- Row 1 -->
+  <tr>
+    <td align="center" valign="middle" width="120" style="padding: 12px;">
+      <img src="https://vite.dev/logo-without-border.svg" alt="Vite" width="56" height="56" />
+      <br />
+      <b>Vite 8</b>
+    </td>
+    <td align="center" valign="middle" width="120" style="padding: 12px;">
+      <img src="https://crxjs.dev/favicon.ico" alt="CRXJS" width="56" height="56" />
+      <br />
+      <b>CRXJS</b>
+    </td>
+    <td align="center" valign="middle" width="120" style="padding: 12px;">
+      <img src="https://react.dev/android-chrome-384x384.png" alt="React" width="56" height="56" />
+      <br />
+      <b>React 19</b>
+    </td>
+  </tr>
+
+  <!-- Row 2 -->
+  <tr>
+    <td align="center" valign="middle" style="padding: 12px;">
+      <img src="https://www.typescriptlang.org/icons/icon-256x256.png?v=8944a05a8b601855de116c8a56d3b3ae" alt="TypeScript" width="56" height="56" />
+      <br />
+      <b>TypeScript</b>
+    </td>
+    <td align="center" valign="middle" style="padding: 12px;">
+      <img src="https://zod.dev/apple-icon.png?apple-icon.b38958c8.png" alt="Zod" width="56" height="56" />
+      <br />
+      <b>Zod 4</b>
+    </td>
+    <td align="center" valign="middle" style="padding: 12px;">
+      <img src="https://react-icons.github.io/react-icons/favicon.png" alt="react-icons" width="56" height="56" />
+      <br />
+      <b>react-icons</b>
+    </td>
+  </tr>
+
+  <!-- Row 3 -->
+  <tr>
+    <td align="center" valign="middle" style="padding: 12px;">
+      <img src="https://tailwindcss.com/favicons/android-chrome-256x256.png?v=3" alt="Tailwind CSS" width="56" height="56" />
+      <br />
+      <b>Tailwind CSS 4</b>
+    </td>
+    <td align="center" valign="middle" style="padding: 12px;">
+      <img src="https://github.com/dcastil/tailwind-merge/raw/tailwind-merge@3.7.0/packages/tailwind-merge/assets/logo.svg" alt="clsx + tailwind-merge" width="56" height="56" />
+      <br />
+      <b>clsx + tailwind-merge</b>
+    </td>
+    <td align="center" valign="middle" style="padding: 12px;">
+      <img src="https://img.daisyui.com/images/daisyui/mark.svg" alt="daisyUI" width="56" height="56" />
+      <br />
+      <b>daisyUI 5</b>
+    </td>
+  </tr>
+</table>
+
+## Project structure
+
+```txt
+QuickLinks/
+├── manifest.config.ts        # MV3 manifest (name, permissions, side panel path)
+├── vite.config.ts            # Vite + CRXJS + Tailwind + zip-pack configuration
+├── release/                  # Pre-built, distributable extension zip
+├── public/                   # Static assets (logo, fallback favicon image)
+├── screenshots/              # Preview images for the README
+└── src/
+    ├── background.ts         # Service worker: toolbar click → open panel,
+    │                         #   context menu "Pin this site" handler
+    ├── sidepanel/
+    │   ├── index.html        # Side panel entry point
+    │   ├── main.tsx          # React root
+    │   └── App.tsx           # Main UI: link list, import view, FAB actions
+    ├── components/
+    │   ├── ListContainer.tsx # Scrollable list wrapper
+    │   ├── ListItem.tsx      # A single pinned site row (favicon, link, delete)
+    │   └── RippleButton.tsx  # Button with material ripple effect
+    ├── utils/
+    │   ├── quick-link.ts     # Storage layer + Zod schemas (see table above)
+    │   ├── favicon.ts        # Google S2 favicon URL helper
+    │   └── cn.ts             # clsx + tailwind-merge class combiner
+    ├── types/filesystem.d.ts # Types for the File System Access API
+    └── style.css             # Tailwind + daisyUI theme configuration
+```
+
+## Permissions & privacy
+
+The extension requests only three permissions, all core to its function:
+
+| Permission     | Why it's needed                                          |
+| -------------- | -------------------------------------------------------- |
+| `sidePanel`    | To open and display the QuickLinks side panel            |
+| `contextMenus` | To add the "Pin this site" entry to the right-click menu |
+| `storage`      | To persist your pinned links locally                     |
+
+No analytics, no accounts, no remote storage. Your links never leave `chrome.storage.local` unless you explicitly export them. The only external request the extension makes is to Google's public S2 favicon service to render site icons in the list.
+
+## Contributing
+
+Contributions are welcome! To propose a change:
+
+1. Fork the repository and create a topic branch.
+2. Make your changes in `src/` (TypeScript is type-checked on build).
+3. Run `pnpm lint` and `pnpm build` and make sure both pass.
+4. Open a pull request describing what changed and why.

@@ -4,9 +4,9 @@ import { Activity } from "react";
 import { MdMenu } from "react-icons/md";
 import { useState, useEffect } from "react";
 import ListItem from "@/components/ListItem";
-import { CiImport, CiExport } from "react-icons/ci";
 import RippleButton from "@/components/RippleButton";
 import ListContainer from "@/components/ListContainer";
+import { RiImportFill, RiExportFill } from "react-icons/ri";
 import { IoMdClose, IoMdArrowRoundBack } from "react-icons/io";
 import { type Sites, getQuickLinks, listenQuickLinksChanges, setQuickLinks, importQuickLinks } from "@/utils/quick-link";
 
@@ -89,28 +89,21 @@ export default function App() {
                   type="button"
                   disabled={text === ""}
                   onClick={() => {
-                    try {
-                      const paesedImport = JSON.parse(text);
-                      importQuickLinks(paesedImport as string[])
-                        .then(() => {
-                          setError(null);
-                          setText("");
-                          setMode(prev => !prev);
-                        })
-                        .catch((err: Error) => {
-                          if (err instanceof z.ZodError)
-                            return setError(z.prettifyError(err));
-                          setError(err.message);
-                        });
-                    } catch (err) {
-                      if (err instanceof z.ZodError)
-                        return setError(z.prettifyError(err));
-                      setError((err as Error).message);
-                    }
+                    importQuickLinks(text)
+                      .then(() => {
+                        setError(null);
+                        setText("");
+                        setMode(prev => !prev);
+                      })
+                      .catch((err: Error) => {
+                        if (err instanceof z.ZodError)
+                          return setError(z.prettifyError(err));
+                        setError(err.message);
+                      });
                   }}
                   className={cn("btn btn-primary w-full rounded-box hover:btn-secondary", text === "" && "btn-disabled")}
                 >
-                  import links <CiImport size={24} />
+                  import links <RiImportFill size={24} />
                 </RippleButton>
 
                 <RippleButton
@@ -134,7 +127,7 @@ export default function App() {
         </RippleButton>
         <div className="fab-close">
           <span className="btn rounded-box btn-square btn-lg btn-error">
-            <IoMdClose size={24}  />
+            <IoMdClose size={24} />
           </span>
         </div>
         <div>
@@ -157,7 +150,7 @@ export default function App() {
                   });
                 }
               }}
-              children={<CiExport size={24} className="font-black" />}
+              children={<RiExportFill size={24} className="font-black" />}
               className={cn("btn btn-lg rounded-box btn-square btn-primary hover:btn-accent", (!sites.length) && "btn-disabled")}
             />
           </div>
@@ -173,7 +166,7 @@ export default function App() {
               className={cn("btn btn-lg rounded-box btn-square btn-secondary hover:btn-accent", (!mode) && "btn-disabled")}
               onClick={() => setMode(prev => !prev)}
               disabled={!mode}
-              children={<CiImport size={24} />}
+              children={<RiImportFill size={24} />}
             />
           </div>
         </div>

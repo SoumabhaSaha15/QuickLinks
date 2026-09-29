@@ -3,12 +3,19 @@
   "type": "module",
   "version": "1.0.0",
   "private": true,
-  "description": "A browser extension built with CRXJS.",
+  "description": "A browser extension for saving and accessing important websites quickly from browser sidePanel",
   "scripts": {
     "dev": "vite",
     "lint": "eslint .",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "icon:16": "sharp -i public/logo.png -o public/icon/16.png resize 16",
+    "icon:32": "sharp -i public/logo.png -o public/icon/32.png resize 32",
+    "icon:48": "sharp -i public/logo.png -o public/icon/48.png resize 48",
+    "icon:96": "sharp -i public/logo.png -o public/icon/96.png resize 96",
+    "icon:128": "sharp -i public/logo.png -o public/icon/128.png resize 128",
+    "gen-icons": "pnpm run icon:16 && pnpm run icon:32 && pnpm run icon:48 && pnpm run icon:96 && pnpm run icon:128",
+    "icon:md": "sharp -i public/logo.png -o public/md-icon.png resize 24"
   },
   "dependencies": {
     "clsx": "^2.1.1",
@@ -22,13 +29,13 @@
   "devDependencies": {
     "@crxjs/vite-plugin": "^3.0.0",
     "@tailwindcss/vite": "^4.3.3",
-    "@types/chrome": "^0.3.0",
-    "@types/node": "^26.6.2",
+    "@types/chrome": "^0.3.4",
+    "@types/node": "^26.6.3",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@types/webextension-polyfill": "^0.12.6",
     "@vitejs/plugin-react": "^6.1.1",
-    "daisyui": "^5.7.44",
+    "daisyui": "^5.7.46",
     "@eslint/js": "^10.0.1",
     "eslint": "^10.11.0",
     "globals": "^17.12.0",
@@ -36,8 +43,9 @@
     "eslint-plugin-react-refresh": "^0.5.7",
     "tailwindcss": "^4.3.3",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.70.1",
+    "typescript-eslint": "^8.71.0",
     "vite": "^8.3.1",
+    "sharp-cli": "^6.1.0",
     "vite-plugin-zip-pack": "^1.2.4"
   }
 }

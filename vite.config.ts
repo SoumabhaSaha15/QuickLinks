@@ -19,7 +19,6 @@ export default defineConfig({
     crx({ manifest }),
     zip({ outDir: 'release', outFileName: `${pkg.name}-${pkg.version}.zip` }),
   ],
-
   server: {
     port: 5173,
     strictPort: true,
