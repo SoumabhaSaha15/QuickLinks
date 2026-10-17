@@ -1,21 +1,23 @@
 import z from "zod";
 export const siteParser = z.httpUrl().transform((val: string) => (new URL(val)).origin);
 export const sitesValidator = z.array(siteParser).transform(v => [... new Set(v)]);
-export const importValidator = z.string()
-  .transform((value, ctx) => {
-    try {
-      return JSON.parse(value);
-    } catch (error) {
-      ctx.issues.push({
-        code: "custom",
-        message: (error as Error).message,
-        input: value,
-      });
-      return z.NEVER;
-    }
-  })
-  .pipe(sitesValidator);
 
+export const importValidator = z.codec(z.string(),sitesValidator,{
+    decode: (text, ctx) => {
+      try {
+        return JSON.parse(text);
+      } catch (error) {
+        ctx.issues.push({
+          code: "custom",
+          input: text,
+          message: (error as Error).message,
+        });
+        return z.NEVER;
+      }
+    },
+    encode: (user) => JSON.stringify(user),
+  });
+  
 export type Sites = z.infer<typeof sitesValidator>;
 export type Site = z.infer<typeof siteParser>;
 
