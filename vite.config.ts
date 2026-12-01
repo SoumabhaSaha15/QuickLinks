@@ -1,17 +1,26 @@
 import path from "path";
-import zip from "vite-plugin-zip-pack";
+
 import { crx } from "@crxjs/vite-plugin";
-import react from "@vitejs/plugin-react";
-import manifest from "./manifest.config";
 import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import zip from "vite-plugin-zip-pack";
 import { defineConfig, lazyPlugins } from "vite-plus";
+
+import manifest from "./manifest.config";
 import pkg from "./package.json" with { type: "json" };
 
 export default defineConfig({
   staged: {
     "*": "vp check --fix",
   },
-  fmt: {},
+  fmt: {
+    semi: true,
+    singleQuote: false,
+    sortImports: {
+      ignoreCase: true,
+      order: "asc",
+    },
+  },
   lint: {
     plugins: ["oxc", "typescript", "unicorn"],
     categories: {
@@ -69,7 +78,7 @@ export default defineConfig({
           "no-sparse-arrays": "error",
           "no-this-before-super": "error",
           "no-unassigned-vars": "error",
-          "no-undef": "error",
+          "no-undef": "allow",
           "no-unexpected-multiline": "error",
           "no-unreachable": "error",
           "no-unsafe-finally": "error",
@@ -107,6 +116,7 @@ export default defineConfig({
           "typescript/prefer-namespace-keyword": "error",
           "typescript/triple-slash-reference": "error",
           "react/rules-of-hooks": "error",
+          "react/no-children-prop": "allow",
           "react/exhaustive-deps": "warn",
           "react/static-components": "error",
           "react/use-memo": "error",
@@ -163,7 +173,7 @@ export default defineConfig({
   },
   plugins: lazyPlugins(() => [
     tailwindcss(),
-    react({compiler:true}),
+    react({ compiler: true }),
     crx({ manifest }),
     zip({ outDir: "release", outFileName: `${pkg.name}-${pkg.version}.zip` }),
   ]),

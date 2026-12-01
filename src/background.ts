@@ -9,7 +9,7 @@ chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({
     id: PIN_THIS_SITE,
     title: "Pin this site",
-    contexts: ["page"] // Choose where it appears
+    contexts: ["page"], // Choose where it appears
   });
 });
 
@@ -17,8 +17,7 @@ chrome.contextMenus.onClicked.addListener((info) => {
   switch (info.menuItemId) {
     case PIN_THIS_SITE: {
       const url = URL.parse(info.pageUrl!);
-      if (url)
-        pinQuickLink(url.origin).catch(console.error);
+      if (url) pinQuickLink(url.origin).catch(console.error);
       break;
     }
   }

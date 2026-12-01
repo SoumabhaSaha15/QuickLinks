@@ -1,12 +1,13 @@
 import React from "react";
 import { MdDelete } from "react-icons/md";
-import getFavIcon from "@/utils/favicon";
+
 import RippleButton from "@/components/RippleButton";
+import getFavIcon from "@/utils/favicon";
 
 export type ListItemProps = {
   site: URL;
   remove: () => void;
-}
+};
 const ListItem: React.FC<ListItemProps> = ({ site, remove }: ListItemProps) => {
   return (
     <li className="list-row hover:bg-base-300 transition-all rounded-none">
@@ -15,7 +16,7 @@ const ListItem: React.FC<ListItemProps> = ({ site, remove }: ListItemProps) => {
           className="size-10 rounded-box"
           alt={site.hostname}
           src={getFavIcon(site.origin)}
-          onError={({ currentTarget }) => currentTarget.src = "/broken.png"}
+          onError={({ currentTarget }) => (currentTarget.src = "/broken.png")}
         />
       </div>
       <div>
@@ -27,10 +28,15 @@ const ListItem: React.FC<ListItemProps> = ({ site, remove }: ListItemProps) => {
           target="_blank"
         />
       </div>
-      <RippleButton className="btn btn-square btn-ghost bg-error" onClick={() => { remove(); }}>
+      <RippleButton
+        className="btn btn-square btn-ghost bg-error"
+        onClick={() => {
+          remove();
+        }}
+      >
         <MdDelete size={24} className="text-error-content" />
       </RippleButton>
     </li>
-  )
-}
+  );
+};
 export default ListItem;

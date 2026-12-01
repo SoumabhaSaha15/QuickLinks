@@ -1,16 +1,23 @@
-import z from "zod";
-import cn from "@/utils/cn";
 import { Activity } from "react";
-import { MdMenu } from "react-icons/md";
 import { useState, useEffect } from "react";
+import { IoMdClose, IoMdArrowRoundBack } from "react-icons/io";
+import { MdMenu } from "react-icons/md";
+import { RiImportFill, RiExportFill } from "react-icons/ri";
+import z from "zod";
+
+import ListContainer from "@/components/ListContainer";
 import ListItem from "@/components/ListItem";
 import RippleButton from "@/components/RippleButton";
-import ListContainer from "@/components/ListContainer";
-import { RiImportFill, RiExportFill } from "react-icons/ri";
-import { IoMdClose, IoMdArrowRoundBack } from "react-icons/io";
-import { type Sites, getQuickLinks, listenQuickLinksChanges, setQuickLinks, importQuickLinks } from "@/utils/quick-link";
+import cn from "@/utils/cn";
+import {
+  type Sites,
+  getQuickLinks,
+  listenQuickLinksChanges,
+  setQuickLinks,
+  importQuickLinks,
+} from "@/utils/quick-link";
 
-const getMode: (mode: boolean) => ("hidden" | "visible") = (mode) => mode ? "visible" : "hidden";
+const getMode: (mode: boolean) => "hidden" | "visible" = (mode) => (mode ? "visible" : "hidden");
 
 export default function App() {
   const [sites, setSites] = useState<Sites>([]);
@@ -18,7 +25,7 @@ export default function App() {
   const [mode, setMode] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    getQuickLinks().then(setSites);
+    void getQuickLinks().then(setSites);
     return listenQuickLinksChanges(setSites);
   }, []);
 
@@ -27,20 +34,18 @@ export default function App() {
       <div className="navbar bg-base-200 shadow-sm">
         <button
           className="btn btn-ghost rounded-box text-xl bg-linear-90 from-primary via-secondary to-accent bg-clip-text text-transparent"
-          onClick={() => { chrome.tabs.create({ url: "https://github.com/SoumabhaSaha15/QuickLinks" }); }}
+          onClick={() => {
+            void chrome.tabs.create({ url: "https://github.com/SoumabhaSaha15/QuickLinks" });
+          }}
           children={"QuickLinks"}
         />
       </div>
       <Activity mode={getMode(mode)}>
         <ListContainer>
-          {(!sites.length) && (
+          {!sites.length && (
             <li className="list-row">
               <div>
-                <img
-                  className="size-10 rounded-box"
-                  alt={"empty list"}
-                  src="/broken.png"
-                />
+                <img className="size-10 rounded-box" alt={"empty list"} src="/broken.png" />
               </div>
               <div>
                 <div>Empty list</div>
@@ -48,29 +53,31 @@ export default function App() {
               </div>
             </li>
           )}
-          {sites.map(item => {
+          {sites.map((item) => {
             const url = new URL(item);
             return (
               <ListItem
                 site={url}
                 key={item}
-                remove={() => setQuickLinks(sites.filter(rest => rest !== item))}
-              />);
+                remove={() => setQuickLinks(sites.filter((rest) => rest !== item))}
+              />
+            );
           })}
         </ListContainer>
       </Activity>
 
       <Activity mode={getMode(!mode)}>
-        <div className="min-h-[calc(100dvh-4rem)] w-full place-items-center grid" >
+        <div className="min-h-[calc(100dvh-4rem)] w-full place-items-center grid">
           <div className="card bg-base-200 w-full max-w-sm lg:max-w-md shrink-0 shadow-2xl rounded-box transition-transform">
             <div className="card-body p-4 sm:p-8">
-
               <form className="fieldset space-y-4">
                 <div>
                   <label className="label" htmlFor="LinksImport">
                     {error && (
                       <>
-                        <span className="inline-block text-error text-sm ml-2 truncate max-w-64">{error}</span>
+                        <span className="inline-block text-error text-sm ml-2 truncate max-w-64">
+                          {error}
+                        </span>
                         <br /> <br />
                       </>
                     )}
@@ -79,7 +86,9 @@ export default function App() {
                     className="validator max-h-64 resize-y textarea textarea-bordered w-full min-h-30 focus:outline-none focus:ring-0 focus:ring-accent rounded-box"
                     id="LinksImport"
                     value={text}
-                    onInput={(e) => { setText(e.currentTarget.value) }}
+                    onInput={(e) => {
+                      setText(e.currentTarget.value);
+                    }}
                     placeholder="paste json here"
                     required
                   />
@@ -93,29 +102,30 @@ export default function App() {
                       .then(() => {
                         setError(null);
                         setText("");
-                        setMode(prev => !prev);
+                        setMode((prev) => !prev);
                       })
                       .catch((err: Error) => {
-                        if (err instanceof z.ZodError)
-                          return setError(z.prettifyError(err));
+                        if (err instanceof z.ZodError) return setError(z.prettifyError(err));
                         setError(err.message);
                       });
                   }}
-                  className={cn("btn btn-primary w-full rounded-box hover:btn-secondary", text === "" && "btn-disabled")}
+                  className={cn(
+                    "btn btn-primary w-full rounded-box hover:btn-secondary",
+                    text === "" && "btn-disabled",
+                  )}
                 >
                   import links <RiImportFill size={24} />
                 </RippleButton>
 
                 <RippleButton
                   type="button"
-                  onClick={() => setMode(prev => !prev)}
+                  onClick={() => setMode((prev) => !prev)}
                   disabled={mode}
                   className="btn btn-accent text-accent-content w-full rounded-box hover:btn-secondary"
                 >
                   <IoMdArrowRoundBack size={24} />
                   back
                 </RippleButton>
-
               </form>
             </div>
           </div>
@@ -131,40 +141,39 @@ export default function App() {
           </span>
         </div>
         <div>
-          <div
-            className="tooltip tooltip-left rounded-full tooltip-primary"
-            data-tip="export"
-          >
+          <div className="tooltip tooltip-left rounded-full tooltip-primary" data-tip="export">
             <RippleButton
               onClick={() => {
                 if (window.showSaveFilePicker) {
-                  window.showSaveFilePicker({
-                    suggestedName: "quick_links.json",
-                    types: [{ description: "JSON", accept: { "application/json": [".json"] } }],
-                  }).then((handle) => {
-                    handle.createWritable()
-                      .then((writable) => {
-                        writable.write(JSON.stringify(sites, null, 2));
-                        writable.close();
+                  void window
+                    .showSaveFilePicker({
+                      suggestedName: "quick_links.json",
+                      types: [{ description: "JSON", accept: { "application/json": [".json"] } }],
+                    })
+                    .then((handle) => {
+                      void handle.createWritable().then((writable) => {
+                        void writable.write(JSON.stringify(sites, null, 2));
+                        void writable.close();
                       });
-                  });
+                    });
                 }
               }}
               children={<RiExportFill size={24} className="font-black" />}
-              className={cn("btn btn-lg rounded-box btn-square btn-primary hover:btn-accent", (!sites.length) && "btn-disabled")}
+              className={cn(
+                "btn btn-lg rounded-box btn-square btn-primary hover:btn-accent",
+                !sites.length && "btn-disabled",
+              )}
             />
           </div>
-
-
         </div>
         <div>
-          <div
-            className="tooltip tooltip-left rounded-full tooltip-secondary"
-            data-tip="import"
-          >
+          <div className="tooltip tooltip-left rounded-full tooltip-secondary" data-tip="import">
             <RippleButton
-              className={cn("btn btn-lg rounded-box btn-square btn-secondary hover:btn-accent", (!mode) && "btn-disabled")}
-              onClick={() => setMode(prev => !prev)}
+              className={cn(
+                "btn btn-lg rounded-box btn-square btn-secondary hover:btn-accent",
+                !mode && "btn-disabled",
+              )}
+              onClick={() => setMode((prev) => !prev)}
               disabled={!mode}
               children={<RiImportFill size={24} />}
             />

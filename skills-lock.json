@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "skills": {
+    "crxjs": {
+      "source": "samber/cc-skills",
+      "commit": "e5d716ee487337a59875121469094e8fa0e84fbe",
+      "sourceType": "github",
+      "skillPath": "skills/crxjs/SKILL.md",
+      "computedHash": "4d52fc800567b88cd39f8c57db8963bc62075e5c9d1060b1e2569c761b1c6628"
+    },
+    "daisyui": {
+      "source": "saadeghi/daisyui",
+      "commit": "42c76795161d81b723988e5b7848c07697abbce0",
+      "sourceType": "github",
+      "skillPath": "skills/daisyui/SKILL.md",
+      "computedHash": "1585d0a690f9507ed11b0e744b56b6fdbccd8e11ae192e0b1f71814cc312c687"
+    },
+    "vercel-react-best-practices": {
+      "source": "vercel-labs/agent-skills",
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "sourceType": "github",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "computedHash": "7991ed4fbecdac23f47c1a40c243e00a212a9e7f3604db93959b3ae11dffe299"
+    },
+    "zod-4": {
+      "source": "prowler-cloud/prowler",
+      "commit": "1804d3d35cfd56307213364e7ae474bec44a5e8e",
+      "sourceType": "github",
+      "skillPath": "skills/zod-4/SKILL.md",
+      "computedHash": "6dd25d97ce3590e44bde22ee1281f0d9efcc92717d0d4a2b304d1979fcf64f1e"
+    }
+  }
+}

@@ -5,6 +5,6 @@ const ListContainer: React.FC<PropsWithChildren> = ({ children }: PropsWithChild
     <ul className="list bg-base-100 rounded-none shadow-md max-h-[calc(100dvh-4rem)] overflow-auto">
       {children}
     </ul>
-  )
-}
+  );
+};
 export default ListContainer;

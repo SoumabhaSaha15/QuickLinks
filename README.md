@@ -120,11 +120,7 @@ Pinned sites are kept in `chrome.storage.local` under a single key:
 
 ```json
 {
-  "quickLinks": [
-    "https://github.com",
-    "https://react.dev",
-    "https://daisyui.com"
-  ]
+  "quickLinks": ["https://github.com", "https://react.dev", "https://daisyui.com"]
 }
 ```
 
